@@ -1,0 +1,44 @@
+[Unit]
+Description=WattLite PC power meter
+Documentation=https://github.com/Sharkjpg/wattlite
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/wattlite daemon
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+# Root only so it can read the RAPL counter (energy_uj is root-only on modern
+# kernels). It keeps no capabilities and sees the rest of the system read-only.
+User=root
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+ConfigurationDirectory=wattlite
+StateDirectory=wattlite
+ReadWritePaths=-/etc/wattlite
+RuntimeDirectory=wattlite
+RuntimeDirectoryMode=0755
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+# Stay out of the way: low priority and coalesced timer wakeups.
+Nice=10
+TimerSlackNSec=50ms
+
+[Install]
+WantedBy=multi-user.target
