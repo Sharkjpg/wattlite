@@ -16,7 +16,8 @@ const HELP: &str = "\
 wattlite: how much power your Linux PC draws, in watts, kWh and money.
 
 USAGE
-  wattlite                     terminal UI (attaches to the service if it runs)
+  wattlite [--ascii]           terminal UI (attaches to the service if it runs);
+                               --ascii for fonts without box/block characters
   wattlite daemon [--quiet]    headless: measure, keep daily/monthly totals, serve clients
   wattlite status [--json]     one line (or JSON for waybar/polybar) from the service
   wattlite sensors             what was found, what can't be read, current readings
@@ -36,7 +37,8 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let a: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
     let code = match a.as_slice() {
-        [] | ["tui"] | ["ui"] => tui::run(),
+        [] | ["tui"] | ["ui"] => tui::run(false),
+        ["--ascii"] | ["tui", "--ascii"] => tui::run(true),
         ["daemon", rest @ ..] => daemon::run(sys::paths(), rest.contains(&"--quiet") || rest.contains(&"-q")),
         ["status", rest @ ..] => status(rest.contains(&"--json")),
         ["sensors"] => sensors_cmd(),

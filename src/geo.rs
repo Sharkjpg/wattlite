@@ -9,6 +9,8 @@ use crate::http;
 use std::time::Duration;
 
 pub const SOURCE: &str = "EIA Electric Power Monthly Table 5.6.A, Sep 2026";
+/// Short form shown in the UI.
+pub const SOURCE_SHORT: &str = "EIA Sep 2026";
 
 /// (state code, name, residential cents per kWh)
 pub const US_STATES: &[(&str, &str, f64)] = &[
@@ -85,7 +87,7 @@ pub fn rate_for(country: &str, region: &str, region_name: &str) -> Result<Detect
         Some((_, n, c)) => (n.to_string(), *c),
         None => ("United States (state unknown)".to_string(), US_AVERAGE),
     };
-    Ok(Detected { rate: cents / 100.0, currency: "$".into(), place: place.clone(), note: format!("auto: {place}, {SOURCE}") })
+    Ok(Detected { rate: cents / 100.0, currency: "$".into(), place: place.clone(), note: format!("auto: {place} average, {SOURCE_SHORT}") })
 }
 
 pub fn detect() -> Result<Detected, String> {

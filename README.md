@@ -3,30 +3,11 @@
 How much power your Linux PC pulls from the wall, in watts, kWh and money.
 Runs headless as a tiny service, with a terminal UI you can open any time.
 
-```
-╭─ ◆ WattLite ─────────────────────────────────────────────────────── 21:14:07 ╮
-│                                                                              │
-│   ██  ██ ██████ ██████    watts at the wall                                  │
-│   ██  ██ ██     ██        about ±15-25% (not calibrated)                     │
-│   ██████ ██████ ██████                                                       │
-│       ██ ██  ██     ██    source: sensors + model                            │
-│       ██ ██████ ██████                                                       │
-│                                                                              │
-│  CPU      ██████████▎─────────────────────────────────────────   91.5 W      │
-│  GPU      ████████████████████████████████▌───────────────────  290.3 W      │
-│  Other    ████────────────────────────────────────────────────   35.3 W      │
-│  PSU loss █████▍──────────────────────────────────────────────   48.1 W      │
-│                                                                              │
-│  last 2 min                                                    peak 479 W    │
-│                                               ▅▅▅▅▅▅▅▅▅           ▅▅▅▅▅▅▅    │
-│                                         ▃▃▃▃▃███████████▃▃▃▃▃▃▃▃▃████████    │
-├──────────────────────────────────────────────────────────────────────────────┤
-│  Today     1.420 kWh      $0.21    peak 512 W                                │
-│  Month    38.100 kWh      $5.62    on pace for $9.80                         │
-│  Price  $0.1474/kWh  auto: Florida, EIA Electric Power Monthly Table 5.6.A,… │
-│                                                                              │
-╰─ q quit ──────────────────────────── daemon · every 2 s · 0.01% CPU · 2.4 MB ╯
-```
+![WattLite terminal UI](docs/screenshot.png)
+
+The UI uses box-drawing and block characters. If your font lacks them, run
+`wattlite --ascii` (or set `WATTLITE_ASCII=1`); it also switches to ASCII by itself
+when the locale isn't UTF-8.
 
 ## How it measures
 
@@ -105,7 +86,7 @@ counter) and keeps totals in the same place the service would.
 ## Commands
 
 ```
-wattlite                     terminal UI (attaches to the service if it runs)
+wattlite [--ascii]           terminal UI (attaches to the service if it runs)
 wattlite daemon [--quiet]    headless: measure, keep daily/monthly totals, serve clients
 wattlite status [--json]     one line, or JSON for waybar/polybar
 wattlite sensors             what was found, what can't be read, current readings
@@ -127,7 +108,8 @@ already-open sysfs files and some arithmetic, with no allocation. Totals are wri
 disk every 5 minutes, at midnight and on exit. Timer slack is set so the kernel can batch
 its wakeups. It's a single ~700 KB static binary (musl) with one dependency (`libc`).
 
-Measured in a sandbox against simulated sensors (see `bench.md`).
+Measured in a sandbox against simulated sensors (see `bench.md`): the service uses about
+0.003 % of one core and 0.7 MB of RAM; the UI about 0.025 % while open.
 
 ## Files
 

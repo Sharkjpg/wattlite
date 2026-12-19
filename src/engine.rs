@@ -162,7 +162,7 @@ impl Engine {
         self.cfg.set("rate_source", &d.note);
         self.cfg.save().map_err(|e| format!("saving {}: {e}", self.cfg.path.display()))?;
         self.load_settings();
-        Ok(format!("Electricity price set to {}{:.4}/kWh ({}).", d.currency, d.rate, d.note))
+        Ok(format!("Electricity price set to {}{:.4}/kWh, the {} average residential price ({}).", d.currency, d.rate, d.place, geo::SOURCE))
     }
 
     pub fn set_rate(&mut self, rate: f64, currency: Option<&str>) -> Result<String, String> {
@@ -338,10 +338,10 @@ impl Engine {
         let up = sys::mono() - self.started;
         let cal = &self.model.cal;
         let accuracy = match self.source {
-            "plug" => "measured by your plug".to_string(),
-            _ if cal.is_calibrated() => format!("about ±{:.0}% (calibrated, {} point{})", cal.rms_pct.max(3.0), cal.bins.len(), if cal.bins.len() == 1 { "" } else { "s" }),
-            "psu" => "about ±8% (PSU reading, not calibrated)".to_string(),
-            _ => "about ±15-25% (not calibrated)".to_string(),
+            "plug" => "measured by your smart plug".to_string(),
+            _ if cal.is_calibrated() => format!("calibrated, about {:.0}% error ({} point{})", cal.rms_pct.max(3.0), cal.bins.len(), if cal.bins.len() == 1 { "" } else { "s" }),
+            "psu" => "PSU reading, about 8% error until calibrated".to_string(),
+            _ => "not calibrated yet: may be 15-25% off".to_string(),
         };
         let mut warn: Vec<String> = self.sensors.problems.iter().map(|p| p.what.clone()).collect();
         if !self.sensors.has(Group::Cpu) && !self.sensors.has(Group::PsuDc) {
