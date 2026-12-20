@@ -73,12 +73,26 @@ again on the next start until a price is saved.
 ## Install
 
 ```sh
-tar xf wattlite-0.1.0-linux-x86_64.tar.gz && cd wattlite-0.1.0
+tar xf wattlite-0.1.1-linux-x86_64.tar.gz && cd wattlite-0.1.1
 sudo ./install.sh          # binary to /usr/bin, starts wattlite.service
 wattlite                   # open the UI (any user)
 ```
 
-Or `sudo apt install ./wattlite_0.1.0_amd64.deb`.
+The installer asks how to set the electricity price: detect it once from your public
+IP (US state average, see above), or type your own price per kWh and currency symbol
+(no network lookup; it writes `rate_detect = off`). On a reinstall it also offers to
+keep the current price. To skip the question:
+
+```sh
+sudo WATTLITE_PRICING=auto ./install.sh
+sudo WATTLITE_PRICING=manual WATTLITE_RATE=0.138 WATTLITE_CURRENCY='$' ./install.sh
+sudo WATTLITE_PRICING=keep ./install.sh
+```
+
+With no terminal and no `WATTLITE_PRICING`, it keeps an existing price or detects one.
+
+Or `sudo apt install ./wattlite_0.1.1_amd64.deb` (no price question: it detects the price on
+first start; set your own any time with `sudo wattlite rate set <price>`).
 
 Without the service, `sudo wattlite` runs the UI on its own (root is needed for the CPU
 counter) and keeps totals in the same place the service would.
